@@ -1,0 +1,78 @@
+id	name	name_source	kind	effects	sheet
+Item__Bomb	물풍선	given	pickup	bomb_count_up	050_item/Item__Bomb
+Item__Fire	물약(물줄기)	given	pickup	bomb_power_up	050_item/Item__Fire
+Item__Roller	롤러스케이트	given	pickup	speed_up	050_item/Item__Roller
+Item__Shoe	물풍선 차기 신발	given	pickup	bomb_kick	050_item/Item__Shoe
+Item__Punch	물풍선 던지기	given	pickup	bomb_throw	050_item/Item__Punch
+Item__MaxPower	최대 물줄기	given	pickup	bomb_power_max	050_item/Item__MaxPower
+Item__Hollow	투명	given	pickup	invisible	050_item/Item__Hollow
+Item__Skeleton0	해골 1	given	pickup	auto_bomb	050_item/Item__Skeleton0
+Item__Skeleton1	해골 2	given	pickup	reverse_input	050_item/Item__Skeleton1
+Item__MoonWalk	문워크	given	pickup	moonwalk	050_item/Item__MoonWalk
+Item__GreenDevil	초록 악마	given	pickup	stat_down	050_item/Item__GreenDevil
+Item__RandomBox	랜덤 상자	given	pickup	random	050_item/Item__RandomBox
+Item__LifeItem	목숨	given	pickup	extra_life	050_item/Item__LifeItem
+Item__ItemSnow	눈덩이	given	pickup	snow_range_up	050_item/Item__ItemSnow
+Item__BlackDevil	검은 악마	given	pickup		050_item/Item__BlackDevil
+Item__SuperStar	슈퍼스타	given	pickup		050_item/Item__SuperStar
+Item__MonS2Niddle	체력 바늘	given	pickup	heal	050_item/Item__MonS2Niddle
+Item__CloneBomber	분신	given	pickup	clone	050_item/Item__CloneBomber
+Item__Airship	비행선	given	ride		050_item/Item__Airship
+Item__Owl	부엉이	given	ride		050_item/Item__Owl
+Item__Turtle0	거북 1	given	ride		050_item/Item__Turtle0
+Item__Turtle1	거북 2	given	ride		050_item/Item__Turtle1
+Item__AirshipBroken	고장난 비행선	given	ride		050_item/Item__AirshipBroken
+Item__Octopus0	문어 1	given	ride		050_item/Item__Octopus0
+Item__Octopus1	문어 2	given	ride		050_item/Item__Octopus1
+Item__RailCar	광산차	given	ride		050_item/Item__RailCar
+Item__Chicken	닭	given	ride		050_item/Item__Chicken
+Item__Tank	탱크	given	ride		050_item/Item__Tank
+Item__Shark	상어	given	ride		050_item/Item__Shark
+Item__CoinBronze	동 루찌	given	coin		050_item/Item__CoinBronze
+Item__CoinSilver	은 루찌	given	coin		050_item/Item__CoinSilver
+Item__CoinGold	금 루찌	given	coin		050_item/Item__CoinGold
+Item__CoinPocketBronze	동 루찌 주머니	given	coin		050_item/Item__CoinPocketBronze
+Item__CoinPocketSilver	은 루찌 주머니	given	coin		050_item/Item__CoinPocketSilver
+Item__CoinPocketGold	금 루찌 주머니	given	coin		050_item/Item__CoinPocketGold
+Item__CoinPocketGoldEx			coin		050_item/Item__CoinPocketGoldEx
+Item__CoinPocketGoldSpecial			coin		050_item/Item__CoinPocketGoldSpecial
+Item__CoinPocketGoldXmas			coin		050_item/Item__CoinPocketGoldXmas
+Item__CoinPocketRandom			coin		050_item/Item__CoinPocketRandom
+Item__CoinSnowRandom			coin		050_item/Item__CoinSnowRandom
+Item__RedDevil	빨간 악마	given	pickup	bomb_kick/speed_max	050_item/Item__RedDevil
+Item__Skate	스케이트	given	pickup	speed_max	050_item/Item__Skate
+Item__Mask	가면	given	pickup	disguise	050_item/Item__Mask
+Item__Dart	다트	original	consumable		050_item/Item__Dart
+Item__Oxygen	산소	given	consumable		050_item/Item__Oxygen
+Item__Niddle	바늘	original	consumable		050_item/Item__Niddle
+Item__Scanner	투시경	original	consumable		050_item/Item__Scanner
+Item__Potion	물약	original	consumable		050_item/Item__Potion
+Item__Spring	스프링	given	consumable		050_item/Item__Spring
+Item__Drill	드릴	original	consumable		050_item/Item__Drill
+Item__RadioBomb	원격 물풍선	given	consumable		050_item/Item__RadioBomb
+Item__Shield	실드	given	consumable		050_item/Item__Shield
+Item__Sensor	물줄기 탐지기	given	consumable		050_item/Item__Sensor
+Item__HollowBomb	투명 물풍선	original	consumable		050_item/Item__HollowBomb
+Item__ItemRescueCoin	엔젤코인	original	consumable		050_item/Item__ItemRescueCoin
+Item__ItemWildGinseng	파워산삼	original	consumable		050_item/Item__ItemWildGinseng
+Item__ResurrectionItemAIBattle	협공배틀 부활코인	original	consumable		050_item/Item__ResurrectionItemAIBattle
+Item__TeamShield	팀 실드	given	consumable		050_item/Item__TeamShield
+Item__ItemMyriadGinseng	슈퍼 만년삼	original	consumable		050_item/Item__ItemMyriadGinseng
+Item__ItemAutoShield	자동 실드	original	consumable		050_item/Item__ItemAutoShield
+Item__Bond	끈끈이	given	trap		050_item/Item__Bond
+Item__Trap	덫	given	trap		050_item/Item__Trap
+Item__Pushpin	압정	given	trap		050_item/Item__Pushpin
+Item__Banana00	바나나 1	given	trap		050_item/Item__Banana00
+Item__Banana01	바나나 2	given	trap		050_item/Item__Banana01
+Item__Banana02	바나나 3	given	trap		050_item/Item__Banana02
+Item__Banana03	바나나 4	given	trap		050_item/Item__Banana03
+Item__Spanner	스패너	original	ride_support		050_item/Item__Spanner
+Item__Can	통조림	original	ride_support		050_item/Item__Can
+Item__ItemNeedleL	루찌+50 바늘	original	consumable		050_item/Item__ItemNeedleL
+Item__ItemRescueCoinL	루찌+50 엔젤코인	original	consumable		050_item/Item__ItemRescueCoinL
+Item__ItemWildGinsengL	루찌+50 산삼	original	consumable		050_item/Item__ItemWildGinsengL
+Item__ShieldL			consumable		050_item/Item__ShieldL
+Item__SkillDirBomb			consumable		050_item/Item__SkillDirBomb
+Item__SkillNuclear			consumable		050_item/Item__SkillNuclear
+Item__SkillCrossBomb			consumable		050_item/Item__SkillCrossBomb
+Item__HCHint			consumable		050_item/Item__HCHint

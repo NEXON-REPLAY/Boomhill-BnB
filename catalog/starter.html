@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>카탈로그 시작 예제</title>
+<style>
+  body { margin: 0; padding: 16px; background: #1d2230; color: #eef; font: 15px/1.5 system-ui, sans-serif; text-align: center; }
+  canvas { image-rendering: pixelated; border-radius: 8px; max-width: 100%; }
+  select, button { font: inherit; padding: 4px 8px; margin: 0 4px 12px; }
+</style>
+<label>캐릭터 <select id="who"></select></label><label>테마 <select id="theme"></select></label><button id="again">다시 시작</button>
+<div><canvas id="c"></canvas></div>
+<p id="msg">방향키로 움직이고 스페이스로 물풍선을 놓습니다. 몬스터를 모두 잡으면 이깁니다.</p>
+<p><small>Lab Track 참가 승인을 받은 창작자만 이용할 수 있습니다. 이용 조건은 <a style="color:#9fd1ff" href="https://github.com/NEXON-REPLAY/Boomhill/blob/main/LICENSE">LICENSE</a> 와 <a style="color:#9fd1ff" href="https://github.com/NEXON-REPLAY/Boomhill/blob/main/NOTICE">NOTICE</a> 를 따릅니다.</small></p>
+<script type="module">
+import { openCatalog, streamName } from './catalog.js';
+
+// 그림 이름, 레이어, 프레임 순서는 모두 카탈로그에서 온다. 이 파일에는 게임 규칙만 있다.
+const THEMES = {
+  '숲': { ground: 'Tile05__TileA00', walls: ['Tile05__Tree00', 'Tile05__Rock00'], boxes: ['Tile05__Apple00', 'Tile05__Block01'] },
+  '해적선': { ground: 'Tile04__TileA00', walls: ['Tile04__Chest01', 'Tile04__MetalBox00'], boxes: ['Tile04__Box00', 'Tile04__Box01'] },
+  '얼음 나라': { ground: 'Tile02__Ice00', walls: ['Tile02__Snowman00', 'Tile02__Tree00'], boxes: ['Tile02__IceBlock00', 'Tile02__IceBlock01'] },
+  '쿠키': { ground: 'Tile19__CookieTile01', walls: ['Tile19__Block00', 'Tile19__Block01'], boxes: ['Tile19__Box00', 'Tile19__Box01'] },
+};
+const ITEMS = ['Item__Bomb', 'Item__Fire', 'Item__Roller'];
+const MONSTERS = ['Monster/SM00', 'Monster/SM01'];
+const COLS = 15, ROWS = 13, TOP = 60, FUSE = 2800, HIT = 400;
+const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+const $ = (id) => document.getElementById(id);
+const cat = await openCatalog('./', { sheets: new URLSearchParams(location.search).get('sheets') ?? undefined });
+const C = cat.cell, canvas = $('c'), ctx = canvas.getContext('2d');
+canvas.width = COLS * C; canvas.height = ROWS * C + TOP;
+for (const r of cat.characters.values()) if (r.name && r.animations.walk_down) $('who').add(new Option(r.name, r.id));
+for (const t of Object.keys(THEMES)) $('theme').add(new Option(t, t));
+$('who').value = 'C06';
+
+const balloon = cat.effects.get('Bomb__Bomb00').animations.idle;
+const stream = cat.effects.get('Bomb__Fire00').animations;
+const bubble = cat.effects.get('Bomb__Bubble00').animations;
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const keys = new Set();
+let g = null, now = 0, auto = true;
+
+async function start() {
+  const hero = cat.characters.get($('who').value), t = THEMES[$('theme').value];
+  const tiles = Object.fromEntries([t.ground, ...t.walls, ...t.boxes].map((id) => [id, cat.tiles.get(id)]));
+  g = null;
+  await cat.load(Object.values(hero.animations), Object.values(tiles).flatMap((r) => (r.break ? [r.animation, r.break] : [r.animation])),
+    ITEMS.map((id) => cat.items.get(id).animation), MONSTERS.flatMap((id) => Object.values(cat.monsters.get(id).animations)),
+    balloon, Object.values(stream), Object.values(bubble));
+  const grid = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const corner = (c < 2 || c > COLS - 3) && (r < 2 || r > ROWS - 3);
+    const id = c % 2 && r % 2 ? pick(t.walls) : !corner && Math.random() < 0.6 ? pick(t.boxes) : null;
+    grid.push(id ? { tile: tiles[id], broken: null } : null);
+  }
+  g = { grid, ground: tiles[t.ground], bombs: [], fires: [], items: [], over: null,
+    hero: { anims: hero.animations, x: 0, y: 0, dir: 'down', speed: 130, power: 1, max: 1, state: 'walk', since: now, moving: false },
+    monsters: [[COLS - 1, 0], [0, ROWS - 1], [COLS - 1, ROWS - 1]].map(([c, r], i) => ({ anims: cat.monsters.get(MONSTERS[i % 2]).animations, x: c * C, y: r * C, dir: 'left', speed: 60, die: null })) };
+  $('msg').textContent = '방향키로 움직이고 스페이스로 물풍선을 놓습니다. 몬스터를 모두 잡으면 이깁니다.';
+}
+
+const at = (c, r) => (c < 0 || r < 0 || c >= COLS || r >= ROWS ? { tile: { solid: true } } : g.grid[r * COLS + c]);
+const cellOf = (o) => [Math.round(o.x / C), Math.round(o.y / C)];
+const same = (a, c, r) => a.c === c && a.r === r;
+const blocked = (c, r) => !!at(c, r)?.tile.solid || g.bombs.some((b) => same(b, c, r));
+
+// 칸 격자를 따라 움직인다. 모퉁이에서는 칸 가운데로 먼저 맞춘다.
+function step(o, dir, dist) {
+  const [dx, dy] = DIRS[dir], [c, r] = cellOf(o);
+  const main = dx ? 'x' : 'y', side = dx ? 'y' : 'x';
+  const off = (dx ? r : c) * C - o[side];
+  if (off) { const m = Math.sign(off) * Math.min(Math.abs(off), dist); o[side] += m; dist -= Math.abs(m); }
+  if (dist <= 0) return true;
+  const want = o[main] + (dx + dy) * dist, limit = (dx ? c : r) * C;
+  o[main] = blocked(c + dx, r + dy) ? ((dx + dy) > 0 ? Math.min(want, Math.max(limit, o[main])) : Math.max(want, Math.min(limit, o[main]))) : want;
+  return o[main] === want;
+}
+
+function explode(b) {
+  if (b.done) return;
+  b.done = true;
+  const put = (dir, d, c, r) => g.fires.push({ c, r, t: now + Math.max(0, d - 1) * 30, clip: stream[streamName(dir, d, b.power)] });
+  put('C', 0, b.c, b.r);
+  for (const [key, dir] of [['left', 'L'], ['right', 'R'], ['up', 'U'], ['down', 'D']]) {
+    for (let d = 1; d <= b.power; d++) {
+      const c = b.c + DIRS[key][0] * d, r = b.r + DIRS[key][1] * d, cell = at(c, r);
+      if (cell?.tile.solid && !cell.tile.breakable) break;
+      put(dir, d, c, r);
+      const other = g.bombs.find((x) => !x.done && same(x, c, r));
+      if (other) explode(other);
+      if (cell?.tile.breakable) { cell.broken ??= now; break; }
+    }
+  }
+}
+
+function update(dt) {
+  const h = g.hero;
+  const dir = ['left', 'right', 'up', 'down'].find((k) => keys.has(k));
+  h.moving = h.state === 'walk' && !!dir && !g.over;
+  if (h.moving) { h.dir = dir; step(h, dir, h.speed * dt); }
+  for (const b of g.bombs) if (now - b.t > FUSE) explode(b);
+  g.bombs = g.bombs.filter((b) => !b.done);
+  g.fires = g.fires.filter((f) => now - f.t < cat.duration(f.clip));
+  g.grid.forEach((cell, i) => {
+    if (cell?.broken != null && now - cell.broken > cat.duration(cell.tile.break)) {
+      g.grid[i] = null;
+      if (Math.random() < 0.35) g.items.push({ c: i % COLS, r: Math.floor(i / COLS), item: cat.items.get(pick(ITEMS)) });
+    }
+  });
+  const hot = (o) => { const [c, r] = cellOf(o); return g.fires.some((f) => same(f, c, r) && now >= f.t && now - f.t < HIT); };
+  for (const m of g.monsters) {
+    if (m.die != null) continue;
+    if (hot(m)) { m.die = now; continue; }
+    if (!step(m, m.dir, m.speed * dt) || Math.random() < dt * 0.3) m.dir = pick(Object.keys(DIRS));
+  }
+  g.monsters = g.monsters.filter((m) => m.die == null || now - m.die < cat.duration(m.anims.die));
+  const [c, r] = cellOf(h);
+  g.items = g.items.filter((i) => {
+    if (!same(i, c, r) || h.state !== 'walk') return true;
+    for (const e of i.item.effects ?? []) {           // 효과 이름도 카탈로그에서 온다
+      if (e === 'bomb_count_up') h.max++;
+      if (e === 'bomb_power_up') h.power = Math.min(7, h.power + 1);
+      if (e === 'speed_up') h.speed = Math.min(230, h.speed + 20);
+    }
+    return false;
+  });
+  const touched = g.monsters.some((m) => m.die == null && Math.hypot(m.x - h.x, m.y - h.y) < C * 0.6);
+  if (h.state === 'walk' && (hot(h) || touched) && !g.over) { h.state = 'trapped'; h.since = now; end('물풍선에 갇혔습니다. 다시 시작을 누르세요.'); }
+  if (!g.monsters.length && !g.over) { h.state = 'hurrah'; h.since = now; end('이겼습니다!'); }
+}
+const end = (text) => { g.over = text; $('msg').textContent = text; };
+
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#2b3145'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(0, TOP);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) cat.draw(ctx, g.ground.animation, now, c * C, r * C);
+  const movers = [...g.monsters, g.hero];
+  for (let r = 0; r < ROWS; r++) {
+    for (const i of g.items) if (i.r === r) cat.draw(ctx, i.item.animation, now, i.c * C, r * C);
+    for (let c = 0; c < COLS; c++) {
+      const cell = at(c, r);
+      if (cell) cat.draw(ctx, cell.broken == null ? cell.tile.animation : cell.tile.break, now - (cell.broken ?? 0), c * C, r * C);
+    }
+    for (const b of g.bombs) if (b.r === r) cat.draw(ctx, balloon, now - b.t, b.c * C, r * C);
+    for (const f of g.fires) if (f.r === r) cat.draw(ctx, f.clip, now - f.t, f.c * C, r * C);
+    for (const o of movers) {
+      if (Math.floor((o.y + C - 1) / C) !== r) continue;
+      if (o !== g.hero) { cat.draw(ctx, o.die != null ? o.anims.die : o.anims['walk_' + o.dir], o.die != null ? now - o.die : now, o.x, o.y); continue; }
+      const name = o.state === 'walk' ? (o.moving ? 'walk_' : 'idle_') + o.dir : o.state;
+      cat.draw(ctx, o.anims[name], now - (o.state === 'walk' ? 0 : o.since), o.x, o.y, { hold: true });
+      if (o.state === 'trapped') cat.draw(ctx, bubble.trap, now - o.since, o.x, o.y, { hold: true });
+    }
+  }
+}
+
+const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+addEventListener('keydown', (e) => {
+  if (KEY[e.key]) { keys.add(KEY[e.key]); e.preventDefault(); }
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (!g || g.over || e.repeat) return;
+    const [c, r] = cellOf(g.hero);
+    if (g.bombs.length < g.hero.max && !g.bombs.some((b) => same(b, c, r))) g.bombs.push({ c, r, t: now, power: g.hero.power });
+  }
+});
+addEventListener('keyup', (e) => keys.delete(KEY[e.key]));
+for (const id of ['who', 'theme']) $(id).onchange = (e) => { e.target.blur(); start(); };
+$('again').onclick = (e) => { e.target.blur(); start(); };
+
+const tick = (t) => { const dt = Math.min(0.05, (t - now) / 1000); now = t; if (g) { update(dt); render(); } };
+const loop = (t) => { if (auto) tick(t); requestAnimationFrame(loop); };
+await start();
+requestAnimationFrame(loop);
+window.__starter = { cat, tick, start, pause: () => { auto = false; }, get state() { return g; } }; // 시험용 손잡이
+</script>
+</html>

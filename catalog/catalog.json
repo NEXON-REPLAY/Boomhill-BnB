@@ -1,0 +1,696 @@
+{
+ "schema": "boomhill-open-assets/catalog/v1",
+ "game": "bnb",
+ "title": "크레이지아케이드",
+ "sheets_base": "../2d/",
+ "cell_size": 40,
+ "anchor_y": 39,
+ "tick_ms": 30,
+ "files": [
+  "characters.json",
+  "tiles.json",
+  "items.json",
+  "effects.json",
+  "monsters.json",
+  "rides.json"
+ ],
+ "draw_rule": "프레임을 (칸 왼쪽 - center.x, 칸 위쪽 + 39 - center.y) 에 그린다. 여러 칸 타일의 기준 칸은 왼쪽 아래 칸이고 위와 오른쪽으로 뻗는다.",
+ "draw_order": [
+  "ground",
+  "위쪽 줄부터 아래쪽 줄로: 아이템, 상자와 고정물, 물풍선, 물줄기, 캐릭터",
+  "decorator"
+ ],
+ "words": {
+  "actions": {
+   "walk": "걷기",
+   "idle": "서 있기",
+   "ride": "탈것 타고 움직이기",
+   "ride_idle": "탈것 타고 서 있기",
+   "throw": "던지기",
+   "drill": "드릴",
+   "ghost": "유령",
+   "ghost_appear": "유령 나타남",
+   "ghost_disappear": "유령 사라짐",
+   "slide_ride": "탈것 타고 미끄러지기",
+   "slide": "미끄러지기",
+   "slide_jump": "뛰기",
+   "trapped": "물풍선에 갇힘",
+   "release": "구출됨",
+   "hurrah": "만세",
+   "faint": "쓰러짐",
+   "blink": "눈 깜박임",
+   "blink_small": "눈 깜박임(작은 모습)",
+   "start": "시작 동작",
+   "die": "탈락",
+   "portrait": "얼굴 그림",
+   "portrait_die": "탈락한 얼굴 그림",
+   "pose_1": "몸짓 1",
+   "pose_2": "몸짓 2",
+   "attack": "공격",
+   "flag": "깃발"
+  },
+  "item_kinds": {
+   "pickup": "먹으면 바로 효과",
+   "consumable": "들고 있다가 쓰기",
+   "trap": "바닥에 설치",
+   "ride": "탈것",
+   "ride_support": "탈것 보조",
+   "coin": "재화"
+  },
+  "item_effects": {
+   "bomb_count_up": "물풍선 개수 늘리기",
+   "bomb_power_up": "물줄기 길이 늘리기",
+   "speed_up": "속도 올리기",
+   "bomb_kick": "물풍선 차기",
+   "bomb_throw": "물풍선 던지기",
+   "bomb_power_max": "물줄기 길이 최대",
+   "speed_max": "속도 최대",
+   "invisible": "모습 감추기",
+   "auto_bomb": "물풍선이 저절로 놓임",
+   "reverse_input": "방향 거꾸로",
+   "moonwalk": "뒤로 걷기",
+   "stat_down": "능력 내리기",
+   "random": "무작위",
+   "extra_life": "목숨 더하기",
+   "heal": "체력 회복",
+   "clone": "분신",
+   "disguise": "위장",
+   "snow_range_up": "눈 거리 늘리기"
+  },
+  "tile_kinds": {
+   "ground": "바닥",
+   "box": "상자",
+   "static": "움직이지 않는 물체",
+   "passable": "지나갈 수 있는 물체",
+   "passable_broken": "지나갈 수 있고 부서지는 물체",
+   "decorator": "맨 위에 그리는 장식"
+  }
+ },
+ "tile_sets": {
+  "MonsterSeason2": {
+   "count": 2,
+   "kinds": {
+    "passable": 2
+   }
+  },
+  "Tile00": {
+   "count": 22,
+   "kinds": {
+    "box": 3,
+    "ground": 12,
+    "static": 6,
+    "passable": 1
+   },
+   "theme": "마을"
+  },
+  "Tile01": {
+   "count": 36,
+   "kinds": {
+    "box": 3,
+    "static": 14,
+    "ground": 16,
+    "passable": 3
+   },
+   "theme": "사막"
+  },
+  "Tile02": {
+   "count": 35,
+   "kinds": {
+    "static": 28,
+    "ground": 2,
+    "box": 4,
+    "passable": 1
+   },
+   "theme": "얼음 나라"
+  },
+  "Tile03": {
+   "count": 35,
+   "kinds": {
+    "static": 23,
+    "box": 4,
+    "ground": 8
+   },
+   "theme": "공장"
+  },
+  "Tile04": {
+   "count": 40,
+   "kinds": {
+    "box": 4,
+    "static": 20,
+    "ground": 16
+   },
+   "theme": "해적선"
+  },
+  "Tile05": {
+   "count": 55,
+   "kinds": {
+    "box": 17,
+    "passable": 2,
+    "ground": 23,
+    "static": 13
+   },
+   "theme": "숲"
+  },
+  "Tile06": {
+   "count": 33,
+   "kinds": {
+    "static": 19,
+    "box": 12,
+    "ground": 2
+   },
+   "theme": "크리스마스"
+  },
+  "Tile07": {
+   "count": 63,
+   "kinds": {
+    "box": 14,
+    "static": 22,
+    "ground": 18,
+    "passable": 9
+   },
+   "theme": "바다"
+  },
+  "Tile08": {
+   "count": 56,
+   "kinds": {
+    "box": 7,
+    "static": 27,
+    "ground": 22
+   },
+   "theme": "광산"
+  },
+  "Tile09": {
+   "count": 81,
+   "kinds": {
+    "box": 21,
+    "static": 18,
+    "ground": 42
+   },
+   "theme": "무덤"
+  },
+  "Tile10": {
+   "count": 111,
+   "kinds": {
+    "ground": 67,
+    "box": 10,
+    "static": 31,
+    "passable": 3
+   },
+   "theme": "공동묘지"
+  },
+  "Tile12": {
+   "count": 50,
+   "kinds": {
+    "box": 6,
+    "static": 16,
+    "ground": 26,
+    "passable": 2
+   },
+   "theme": "카트"
+  },
+  "Tile13": {
+   "count": 16,
+   "kinds": {
+    "static": 12,
+    "ground": 4
+   },
+   "theme": "보너스"
+  },
+  "Tile15": {
+   "count": 25,
+   "kinds": {
+    "ground": 12,
+    "static": 9,
+    "box": 4
+   },
+   "theme": "불라"
+  },
+  "Tile16": {
+   "count": 44,
+   "kinds": {
+    "box": 6,
+    "static": 13,
+    "passable": 9,
+    "ground": 16
+   },
+   "theme": "캠프"
+  },
+  "Tile17": {
+   "count": 23,
+   "kinds": {
+    "static": 15,
+    "box": 6,
+    "ground": 2
+   },
+   "theme": "팡랜드"
+  },
+  "Tile18": {
+   "count": 39,
+   "kinds": {
+    "static": 8,
+    "box": 13,
+    "ground": 18
+   },
+   "theme": "바니팜"
+  },
+  "Tile19": {
+   "count": 38,
+   "kinds": {
+    "static": 22,
+    "box": 12,
+    "ground": 4
+   },
+   "theme": "쿠키"
+  },
+  "Tile20": {
+   "count": 11,
+   "kinds": {
+    "box": 2,
+    "static": 7,
+    "ground": 2
+   },
+   "theme": "꼬물이"
+  },
+  "Tile21": {
+   "count": 79,
+   "kinds": {
+    "box": 7,
+    "static": 28,
+    "ground": 39,
+    "passable": 5
+   },
+   "theme": "좀비"
+  },
+  "Tile22": {
+   "count": 12,
+   "kinds": {
+    "static": 3,
+    "box": 7,
+    "ground": 2
+   },
+   "theme": "클로버"
+  },
+  "Tile23": {
+   "count": 71,
+   "kinds": {
+    "static": 39,
+    "box": 10,
+    "ground": 22
+   },
+   "theme": "무술 대회"
+  },
+  "Tile24": {
+   "count": 56,
+   "kinds": {
+    "box": 12,
+    "ground": 24,
+    "passable": 2,
+    "static": 18
+   },
+   "theme": "불의 제왕"
+  },
+  "Tile26": {
+   "count": 71,
+   "kinds": {
+    "box": 13,
+    "static": 18,
+    "ground": 40
+   },
+   "theme": "설원"
+  },
+  "Tile27": {
+   "count": 13,
+   "kinds": {
+    "static": 8,
+    "box": 3,
+    "passable": 1,
+    "ground": 1
+   },
+   "theme": "서커스"
+  },
+  "Tile28": {
+   "count": 123,
+   "kinds": {
+    "ground": 67,
+    "static": 40,
+    "box": 14,
+    "passable": 2
+   },
+   "theme": "불의 제왕"
+  },
+  "Tile29": {
+   "count": 54,
+   "kinds": {
+    "static": 28,
+    "ground": 25,
+    "box": 1
+   },
+   "theme": "설원"
+  },
+  "Tile30": {
+   "count": 31,
+   "kinds": {
+    "box": 5,
+    "passable": 2,
+    "static": 12,
+    "ground": 12
+   },
+   "theme": "아쿠아"
+  },
+  "Tile31": {
+   "count": 93,
+   "kinds": {
+    "static": 31,
+    "box": 13,
+    "passable": 3,
+    "ground": 46
+   },
+   "theme": "모래 유적"
+  },
+  "Tile32": {
+   "count": 21,
+   "kinds": {
+    "static": 9,
+    "box": 7,
+    "ground": 5
+   },
+   "theme": "시골 들판"
+  },
+  "Tile33": {
+   "count": 9,
+   "kinds": {
+    "static": 4,
+    "passable": 5
+   },
+   "theme": "설원"
+  },
+  "Tile35": {
+   "count": 25,
+   "kinds": {
+    "box": 7,
+    "passable": 2,
+    "static": 14,
+    "ground": 2
+   },
+   "theme": "용궁"
+  },
+  "Tile36": {
+   "count": 35,
+   "kinds": {
+    "static": 8,
+    "box": 8,
+    "ground": 19
+   },
+   "theme": "우주"
+  },
+  "Tile38": {
+   "count": 21,
+   "kinds": {
+    "box": 12,
+    "static": 5,
+    "ground": 4
+   },
+   "theme": "색칠하기"
+  },
+  "Tile39": {
+   "count": 63,
+   "kinds": {
+    "static": 11,
+    "ground": 33,
+    "box": 16,
+    "passable": 3
+   },
+   "theme": "사원"
+  },
+  "Tile40": {
+   "count": 10,
+   "kinds": {
+    "passable": 3,
+    "static": 7
+   },
+   "theme": "사원"
+  },
+  "Tile42": {
+   "count": 5,
+   "kinds": {
+    "static": 2,
+    "ground": 3
+   },
+   "theme": "크아퐁"
+  },
+  "Tile43": {
+   "count": 24,
+   "kinds": {
+    "box": 6,
+    "static": 6,
+    "decorator": 1,
+    "passable": 2,
+    "ground": 9
+   },
+   "theme": "꼬물이"
+  },
+  "Tile45": {
+   "count": 46,
+   "kinds": {
+    "box": 25,
+    "ground": 21
+   },
+   "theme": "크아시티"
+  },
+  "Tile46": {
+   "count": 16,
+   "kinds": {
+    "box": 5,
+    "static": 4,
+    "ground": 7
+   },
+   "theme": "황금나비"
+  },
+  "Tile47": {
+   "count": 36,
+   "kinds": {
+    "box": 8,
+    "static": 21,
+    "ground": 7
+   },
+   "theme": "무인도"
+  },
+  "Tile48": {
+   "count": 13,
+   "kinds": {
+    "box": 1,
+    "static": 2,
+    "ground": 10
+   },
+   "theme": "클럽"
+  },
+  "Tile50": {
+   "count": 58,
+   "kinds": {
+    "box": 19,
+    "ground": 19,
+    "static": 15,
+    "passable": 5
+   },
+   "theme": "블랙루시 정원"
+  },
+  "Tile51": {
+   "count": 41,
+   "kinds": {
+    "box": 2,
+    "ground": 13,
+    "static": 25,
+    "passable": 1
+   },
+   "theme": "블랙루시 정원"
+  },
+  "Tile53": {
+   "count": 15,
+   "kinds": {
+    "box": 8,
+    "ground": 3,
+    "static": 2,
+    "passable": 2
+   },
+   "theme": "무인도"
+  },
+  "Tile54": {
+   "count": 114,
+   "kinds": {
+    "box": 14,
+    "ground": 29,
+    "decorator": 3,
+    "static": 68
+   },
+   "theme": "다크 캐슬"
+  },
+  "Tile55": {
+   "count": 1,
+   "kinds": {
+    "ground": 1
+   }
+  },
+  "Tile57": {
+   "count": 43,
+   "kinds": {
+    "box": 10,
+    "static": 17,
+    "ground": 16
+   },
+   "theme": "겨울 축제"
+  },
+  "Tile58": {
+   "count": 51,
+   "kinds": {
+    "box": 3,
+    "decorator": 2,
+    "static": 14,
+    "passable": 2,
+    "ground": 30
+   },
+   "theme": "레트로 빌리지"
+  },
+  "Tile59": {
+   "count": 33,
+   "kinds": {
+    "static": 13,
+    "box": 6,
+    "ground": 13,
+    "passable": 1
+   },
+   "theme": "레트로 팩토리"
+  },
+  "Tile60": {
+   "count": 48,
+   "kinds": {
+    "box": 4,
+    "decorator": 2,
+    "ground": 17,
+    "static": 25
+   },
+   "theme": "레트로 패트릿"
+  },
+  "Tile61": {
+   "count": 67,
+   "kinds": {
+    "box": 18,
+    "ground": 23,
+    "static": 20,
+    "passable": 4,
+    "decorator": 2
+   },
+   "theme": "레트로 포레스트"
+  },
+  "Tile62": {
+   "count": 72,
+   "kinds": {
+    "passable": 10,
+    "box": 6,
+    "passable_broken": 4,
+    "ground": 41,
+    "static": 11
+   },
+   "theme": "레트로 캠프"
+  },
+  "Tile63": {
+   "count": 2,
+   "kinds": {
+    "box": 2
+   }
+  },
+  "Tile64": {
+   "count": 36,
+   "kinds": {
+    "box": 17,
+    "static": 8,
+    "ground": 11
+   },
+   "theme": "레트로 버그"
+  },
+  "Tile65": {
+   "count": 64,
+   "kinds": {
+    "box": 7,
+    "decorator": 4,
+    "passable": 4,
+    "static": 16,
+    "ground": 33
+   },
+   "theme": "구미호"
+  },
+  "Tile66": {
+   "count": 61,
+   "kinds": {
+    "box": 23,
+    "static": 16,
+    "ground": 22
+   },
+   "theme": "러블리룸"
+  },
+  "Tile67": {
+   "count": 33,
+   "kinds": {
+    "box": 2,
+    "decorator": 2,
+    "passable": 5,
+    "ground": 16,
+    "static": 8
+   },
+   "theme": "영화관"
+  },
+  "Tile68": {
+   "count": 30,
+   "kinds": {
+    "box": 3,
+    "static": 18,
+    "ground": 9
+   },
+   "theme": "광산"
+  },
+  "Tile69": {
+   "count": 85,
+   "kinds": {
+    "box": 6,
+    "static": 21,
+    "ground": 58
+   },
+   "theme": "햄스터팜"
+  },
+  "Tile70": {
+   "count": 52,
+   "kinds": {
+    "box": 6,
+    "static": 38,
+    "ground": 8
+   },
+   "theme": "야구장"
+  },
+  "TileConv": {
+   "count": 12,
+   "kinds": {
+    "ground": 12
+   },
+   "theme": "움직이는 바닥"
+  },
+  "TileLobbySquare": {
+   "count": 642,
+   "kinds": {
+    "static": 300,
+    "ground": 342
+   },
+   "theme": "광장"
+  },
+  "TilePractice": {
+   "count": 3,
+   "kinds": {
+    "static": 3
+   }
+  },
+  "TileRPG": {
+   "count": 2,
+   "kinds": {
+    "ground": 2
+   }
+  }
+ }
+}
