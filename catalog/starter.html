@@ -5,11 +5,15 @@
 <title>카탈로그 시작 예제</title>
 <style>
   body { margin: 0; padding: 16px; background: #1d2230; color: #eef; font: 15px/1.5 system-ui, sans-serif; text-align: center; }
-  canvas { image-rendering: pixelated; border-radius: 8px; max-width: 100%; }
+  canvas { display: block; image-rendering: pixelated; border-radius: 8px; max-width: 100%; }
+  #stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+  #load { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; background: #2a3042; border-radius: 8px; }
+  #load[hidden] { display: none; }
+  progress { width: 220px; max-width: 70vw; accent-color: #ffd23f; }
   select, button { font: inherit; padding: 4px 8px; margin: 0 4px 12px; }
 </style>
 <label>캐릭터 <select id="who"></select></label><label>테마 <select id="theme"></select></label><button id="again">다시 시작</button>
-<div><canvas id="c"></canvas></div>
+<div id="stage"><canvas id="c" width="600" height="580"></canvas><div id="load" role="status"><span id="loadText">불러오는 중입니다.</span><progress id="bar" max="1" value="0"></progress></div></div>
 <p id="msg">방향키로 움직이고 스페이스로 물풍선을 놓습니다. 몬스터를 모두 잡으면 이깁니다.</p>
 <p><small>Lab Track 참가 승인을 받은 창작자만 이용할 수 있습니다. 이용 조건은 <a style="color:#9fd1ff" href="https://github.com/NEXON-REPLAY/Boomhill/blob/main/LICENSE">LICENSE</a> 와 <a style="color:#9fd1ff" href="https://github.com/NEXON-REPLAY/Boomhill/blob/main/NOTICE">NOTICE</a> 를 따릅니다.</small></p>
 <script type="module">
@@ -28,7 +32,9 @@ const COLS = 15, ROWS = 13, TOP = 60, FUSE = 2800, HIT = 400;
 const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 
 const $ = (id) => document.getElementById(id);
-const cat = await openCatalog('./', { sheets: new URLSearchParams(location.search).get('sheets') ?? undefined });
+const fail = () => { $('loadText').textContent = '불러오지 못했습니다. 다시 시작을 눌러 주세요.'; $('bar').hidden = true; };
+$('again').onclick = () => location.reload();          // 카탈로그를 읽기 전에는 새로고침
+const cat = await openCatalog('./', { sheets: new URLSearchParams(location.search).get('sheets') ?? undefined }).catch((e) => { fail(); throw e; });
 const C = cat.cell, canvas = $('c'), ctx = canvas.getContext('2d');
 canvas.width = COLS * C; canvas.height = ROWS * C + TOP;
 for (const r of cat.characters.values()) if (r.name && r.animations.walk_down) $('who').add(new Option(r.name, r.id));
@@ -40,15 +46,25 @@ const stream = cat.effects.get('Bomb__Fire00').animations;
 const bubble = cat.effects.get('Bomb__Bubble00').animations;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const keys = new Set();
-let g = null, now = 0, auto = true;
+let g = null, now = 0, auto = true, ticket = 0;
 
 async function start() {
   const hero = cat.characters.get($('who').value), t = THEMES[$('theme').value];
   const tiles = Object.fromEntries([t.ground, ...t.walls, ...t.boxes].map((id) => [id, cat.tiles.get(id)]));
   g = null;
-  await cat.load(Object.values(hero.animations), Object.values(tiles).flatMap((r) => (r.break ? [r.animation, r.break] : [r.animation])),
+  const mine = ++ticket;
+  const clips = [Object.values(hero.animations), Object.values(tiles).flatMap((r) => (r.break ? [r.animation, r.break] : [r.animation])),
     ITEMS.map((id) => cat.items.get(id).animation), MONSTERS.flatMap((id) => Object.values(cat.monsters.get(id).animations)),
-    balloon, Object.values(stream), Object.values(bubble));
+    balloon, Object.values(stream), Object.values(bubble)].flat();
+  $('load').hidden = $('bar').hidden = false;
+  $('loadText').textContent = '불러오는 중입니다.';
+  let done = 0;
+  $('bar').value = 0;
+  try {
+    await Promise.all(clips.map((clip) => cat.load(clip).then(() => { if (mine === ticket) $('bar').value = ++done / clips.length; })));
+  } catch { if (mine === ticket) fail(); return; }
+  if (mine !== ticket) return;                            // 그사이 다른 것을 골랐다
+  $('load').hidden = true;
   const grid = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const corner = (c < 2 || c > COLS - 3) && (r < 2 || r > ROWS - 3);

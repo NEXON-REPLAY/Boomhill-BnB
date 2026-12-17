@@ -34,7 +34,7 @@ export async function openCatalog(base = './', options = {}) {
         image.src = fileOf(sheet, '.png');
         const [atlas] = await Promise.all([json(fileOf(sheet, '.json')), image.decode()]);
         sheets.set(sheet, { image, frames: new Map(atlas.frames.map((f) => [f.index, f])) });
-      })());
+      })().catch((e) => { loading.delete(sheet); throw e; }));   // 실패한 그림은 다음 load 때 다시 읽는다
     }
     return loading.get(sheet);
   }));
